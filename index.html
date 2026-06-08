@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BTS 台灣演唱會拓元釋票監控</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Tixcraft Monitor</p>
+      <h1>BTS 台灣演唱會釋票監控</h1>
+    </div>
+    <label class="switch" title="切換深色模式">
+      <input id="darkModeToggle" type="checkbox">
+      <span></span>
+      深色模式
+    </label>
+  </header>
+
+  <main class="layout">
+    <section class="panel status-panel" aria-labelledby="statusTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Live Status</p>
+          <h2 id="statusTitle">目前監控狀態</h2>
+        </div>
+        <span id="statusBadge" class="status-badge stopped">已停止</span>
+      </div>
+
+      <div id="alertBox" class="alert-box hidden" role="status" aria-live="polite">
+        <strong>偵測到可能釋票！</strong>
+        <span id="alertText">請立即前往拓元頁面確認。</span>
+      </div>
+
+      <dl class="status-grid">
+        <div>
+          <dt>最後更新時間</dt>
+          <dd id="lastUpdate">尚未更新</dd>
+        </div>
+        <div>
+          <dt>最後成功連線時間</dt>
+          <dd id="lastSuccess">尚未成功連線</dd>
+        </div>
+        <div>
+          <dt>下一次自動檢查</dt>
+          <dd id="nextCheck">尚未排程</dd>
+        </div>
+        <div>
+          <dt>監控場次</dt>
+          <dd id="eventCount">0 場</dd>
+        </div>
+      </dl>
+
+      <div class="controls">
+        <button id="startBtn" class="primary">開始監控</button>
+        <button id="stopBtn">停止監控</button>
+        <button id="manualCheckBtn">手動更新</button>
+        <button id="exportBtn">匯出紀錄</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="settingsTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Settings</p>
+          <h2 id="settingsTitle">監控設定</h2>
+        </div>
+      </div>
+
+      <form id="settingsForm" class="settings-form">
+        <label>
+          自動更新間隔（分鐘）
+          <input id="intervalInput" type="number" min="1" step="1" value="5">
+        </label>
+
+        <label>
+          CORS 代理網址（選填）
+          <input id="proxyInput" type="url" placeholder="例如：https://your-proxy.example.com/?url=">
+        </label>
+
+        <label>
+          Telegram Bot Token（選填）
+          <input id="telegramTokenInput" type="password" autocomplete="off" placeholder="123456:ABC...">
+        </label>
+
+        <label>
+          Telegram Chat ID（選填）
+          <input id="telegramChatInput" type="text" placeholder="-1001234567890">
+        </label>
+
+        <label>
+          Discord Webhook URL（選填）
+          <input id="discordWebhookInput" type="url" placeholder="https://discord.com/api/webhooks/...">
+        </label>
+      </form>
+    </section>
+
+    <section class="panel wide" aria-labelledby="eventsTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Events</p>
+          <h2 id="eventsTitle">BTS 場次清單</h2>
+        </div>
+        <button id="addEventBtn" class="compact">新增場次</button>
+      </div>
+
+      <div id="eventList" class="event-list"></div>
+    </section>
+
+    <section class="panel wide" aria-labelledby="logTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">History</p>
+          <h2 id="logTitle">監控紀錄</h2>
+        </div>
+        <button id="clearLogsBtn" class="compact">清除紀錄</button>
+      </div>
+      <ol id="logList" class="log-list"></ol>
+    </section>
+
+    <section class="panel wide usage" aria-labelledby="usageTitle">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Guide</p>
+          <h2 id="usageTitle">部署與使用說明</h2>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        <article>
+          <h3>本機使用</h3>
+          <p>直接開啟 <code>index.html</code> 即可使用。建議先新增拓元活動頁網址、票價區域關鍵字，再按「手動更新」測試。</p>
+        </article>
+        <article>
+          <h3>部署方式</h3>
+          <p>可把三個檔案上傳到 GitHub Pages、Netlify、Vercel 或任一靜態網站空間，不需要後端伺服器。</p>
+        </article>
+        <article>
+          <h3>CORS 注意</h3>
+          <p>拓元頁面可能不允許瀏覽器跨站讀取。若看到連線失敗，請使用自己的 CORS proxy，並在「CORS 代理網址」填入會接在目標網址前方的代理前綴。</p>
+        </article>
+        <article>
+          <h3>通知設定</h3>
+          <p>第一次開始監控時，瀏覽器會詢問通知權限。Telegram 與 Discord 欄位若有填寫，偵測到可購買狀態時會同步發送通知。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <template id="eventTemplate">
+    <article class="event-card">
+      <div class="event-header">
+        <label>
+          場次名稱
+          <input class="event-name" type="text" placeholder="BTS LIVE in Taiwan">
+        </label>
+        <button class="remove-event" type="button" title="移除場次">移除</button>
+      </div>
+      <label>
+        拓元售票頁網址
+        <input class="event-url" type="url" placeholder="https://tixcraft.com/activity/detail/...">
+      </label>
+      <label>
+        票價／區域關鍵字
+        <input class="event-keywords" type="text" placeholder="VIP, 5800, 4800, 搖滾區">
+      </label>
+      <p class="event-result">尚未檢查</p>
+    </article>
+  </template>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
